@@ -33,10 +33,12 @@ export interface UserInput {
 }
 
 /**
- * Sources written by a person. DSH also uses the user role for reminders meant for
- * its own model; forwarded, they would start Claude turns nobody asked for.
+ * Sources that carry input addressed to this Agent. Besides people and
+ * scheduled prompts, a subagent role receives its task as an `agent-message`
+ * from the delegating Agent; DSH's other user-role notices stay internal so
+ * they do not start Claude turns nobody asked for.
  */
-const FORWARDED_KINDS: ReadonlySet<string> = new Set(['user', 'schedule'])
+const FORWARDED_KINDS: ReadonlySet<string> = new Set(['user', 'schedule', 'agent-message'])
 
 /** DSH's note about a schedule edit: same source kind as a real reminder, needs no action. */
 const SCHEDULE_NOTICE_PREFIX = '[SCHEDULE CHANGE]'

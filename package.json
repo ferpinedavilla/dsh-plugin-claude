@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-claude",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "在 DeepSeek Harness 里通过 Claude Agent SDK 运行本机 Claude Code（完整 Claude harness）",
   "license": "MIT",
   "author": "Tavlo-dsh",

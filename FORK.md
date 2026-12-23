@@ -4,11 +4,16 @@
 - **Tag de origen:** `v0.1.2` (commit `2c3b6222002e779849792545e1290f75621a3fea`)
 - **Repo de este fork:** https://github.com/ferpinedavilla/dsh-plugin-claude
 - **Rama/tag:** `compat/0.3.0-rc.5` / `dsh-0.3.0-rc.5`
-- **Versión del fork:** `0.1.3`
+- **Versión del fork:** `0.1.4`
 - **Licencia:** se conserva `LICENSE` (MIT). Los cambios locales también se ofrecen bajo MIT.
 
 ## Cambios locales
 
+- `src/request-input.ts` (`FORWARDED_KINDS`): reenvía a Claude Code los mensajes
+  con `source.kind === 'agent-message'`. Una sesión de rol Swarm recibe la tarea
+  del Lead como `agent-message`; sin reenviarla, Claude iniciaba el turno con
+  entrada vacía y devolvía `completed` sin texto ni veredicto. Test de regresión
+  en `tests/request-input.spec.ts`.
 - `src/claude-session.ts` (`finishFor`/`claudeFailureCode`): el resultado con
   `subtype: "success"` e `is_error: true` —el límite de uso de Claude Code— deja
   de mapearse a `CLAUDE_SUCCESS` y se clasifica como `QUOTA`. Los errores de
@@ -18,13 +23,14 @@
 - `package.json`: `engines.dsh >=0.3.0-rc.5 <0.4.0`, peers y devDependencies de
   DSH 0.3.0-rc.5; Cordis 4.2.1 y Schemastery 3.20.1.
 - Tests nuevos en `tests/claude-session.spec.ts` para cuota y rate limit.
-- Verificado contra DSH 0.3.0-rc.5: 9 archivos, 86 tests, `tsc --noEmit` y
-  build en verde.
+- Verificado contra DSH 0.3.0-rc.5: 9 archivos, 87 tests, `tsc --noEmit` y build
+  en verde.
 
-El login de Claude Code del equipo de respaldo estaba vencido al hacer la
-prueba; el provider cargó en DSH y el fallo se reportó como `QUOTA`. La prueba
-con un turno real de Claude Code debe repetirse en la laptop de trabajo con el
-login renovado (`claude auth login` o token de Claude Code).
+Con el login de Claude Code renovado (`claude auth login`, `loggedIn: true`) se
+probó un turno real en un perfil aislado de DSH 0.3.0-rc.5: el reviewer de un
+run Swarm (provider `claude-code`, modelo `sonnet`, `reasoningEffort: medium`)
+respondió y su dictamen quedó capturado en el outbox. La prueba previa sin el
+reenvío de `agent-message` había devuelto un turno vacío y expuso ese bug.
 
 ## Instalación
 

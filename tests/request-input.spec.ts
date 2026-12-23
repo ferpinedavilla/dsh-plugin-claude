@@ -33,6 +33,19 @@ describe('unseenUserInput image references', () => {
   })
 })
 
+describe('unseenUserInput agent-message source', () => {
+  it('forwards an agent message addressed to a subagent', () => {
+    const delegated = {
+      ...message([{ type: 'text', text: 'Review this task and return a verdict.' }]),
+      source: { kind: 'agent-message', form: 'relay', senderSessionId: 'parent-session' },
+    } as unknown as RequestMessage
+    expect(unseenUserInput([delegated], new Set(), new Set(['m1']))).toEqual({
+      ids: ['m1'],
+      blocks: [{ type: 'text', text: 'Review this task and return a verdict.' }],
+    })
+  })
+})
+
 describe('unseenUserInput goal-round sources', () => {
   it('forwards an admitted positive goal round in the current DSH turn', () => {
     const goal = {

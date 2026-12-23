@@ -10,7 +10,7 @@ DeepSeek Harness（DSH）插件：通过 [Claude Agent SDK](https://www.npmjs.co
 
 本插件只做服务端接入；前端界面由统一的 UI 插件（`tavlo-plugins-ui`）提供。
 
-> **Fork local 0.1.3 — DSH 0.3.0-rc.5:** clasifica el límite de uso de Claude Code como `QUOTA` y el rate limit como `RATE_LIMIT`; no se publica en npm. Ver [FORK.md](FORK.md) y `CHANGELOG.md`. Para instalar el flujo completo, usar `dsh-flujo-swarm/scripts/instalar-0.3.sh`.
+> **Fork local 0.1.4 — DSH 0.3.0-rc.5:** clasifica el límite de uso de Claude Code como `QUOTA`, el rate limit como `RATE_LIMIT`, y reenvía a Claude los `agent-message` que usa un rol Swarm; no se publica en npm. Ver [FORK.md](FORK.md) y `CHANGELOG.md`. Para instalar el flujo completo, usar `dsh-flujo-swarm/scripts/instalar-0.3.sh`.
 
 ## 安装
 
