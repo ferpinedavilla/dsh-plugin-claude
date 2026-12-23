@@ -541,4 +541,47 @@ describe('ClaudeSession', () => {
     expect(q.inputs).toHaveLength(1)
     await session.dispose()
   })
+
+  it('reports the Claude Code usage limit as a quota failure', async () => {
+    const { session, fake: started } = setup()
+    const request = step([user('m1', 'x')], ['m1'])
+    const reading = collect(session.stream(request))
+    const q = await started()
+    await q.nextInput()
+    q.emit({
+      type: 'result',
+      subtype: 'success',
+      is_error: true,
+      result: 'You have hit your limit · resets 5pm (America/Bogota)',
+      stop_reason: null,
+      session_id: 'claude-1',
+    })
+    expect((await reading).at(-1)).toMatchObject({
+      type: 'finish',
+      reason: { kind: 'error', failure: { code: 'QUOTA' } },
+    })
+    expect(q.inputs).toHaveLength(1)
+    await session.dispose()
+  })
+
+  it('reports a rate-limit failure as RATE_LIMIT', async () => {
+    const { session, fake: started } = setup()
+    const request = step([user('m1', 'x')], ['m1'])
+    const reading = collect(session.stream(request))
+    const q = await started()
+    await q.nextInput()
+    q.emit({
+      type: 'result',
+      subtype: 'error_during_execution',
+      is_error: true,
+      errors: ['API Error: 429 rate_limit_error'],
+      session_id: 'claude-1',
+    })
+    expect((await reading).at(-1)).toMatchObject({
+      type: 'finish',
+      reason: { kind: 'error', failure: { code: 'RATE_LIMIT' } },
+    })
+    expect(q.inputs).toHaveLength(1)
+    await session.dispose()
+  })
 })

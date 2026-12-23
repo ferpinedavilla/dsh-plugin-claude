@@ -141,7 +141,25 @@ function finishFor(result: SDKResultMessage): FinishReason {
   }
   const detail = result.subtype === 'success' ? result.result : result.errors.join('\n')
   const message = detail.length > 0 ? detail : `Claude Code 回合失败（${result.subtype}）`
-  return { kind: 'error', failure: { message, code: `CLAUDE_${result.subtype.toUpperCase()}` } }
+  // Swarm classifies a provider failure by its structured code. Keep the
+  // provider's own quota/rate-limit identity instead of collapsing every
+  // failed turn into CLAUDE_<subtype>: Claude Code reports its usage window
+  // as subtype "success" with is_error, and a plain CLAUDE_SUCCESS would make
+  // Swarm treat the exhausted account as an unknown failure.
+  return { kind: 'error', failure: { message, code: claudeFailureCode(result, detail) } }
+}
+
+const CLAUDE_RATE_LIMIT = /(?:rate[ -]?limit|too many requests|\b429\b|overloaded)/iu
+const CLAUDE_QUOTA = /(?:hit your (?:usage )?limit|usage limit|usage cap|limit reached|quota|credit(?:s)? (?:exhausted|limit)|exceeded your)/iu
+
+/** Map Claude Code's result to the structured LLM failure code Swarm routes on. */
+function claudeFailureCode(result: SDKResultMessage, detail: string): string {
+  if (CLAUDE_RATE_LIMIT.test(detail)) return 'RATE_LIMIT'
+  if (CLAUDE_QUOTA.test(detail)) return 'QUOTA'
+  // Claude Code reports the 5-hour usage window as subtype "success" with
+  // is_error=true. That combination is the documented quota signal.
+  if (result.subtype === 'success' && result.is_error) return 'QUOTA'
+  return `CLAUDE_${result.subtype.toUpperCase()}`
 }
 
 function sumUsage(a: TokenUsage | undefined, b: TokenUsage): TokenUsage {

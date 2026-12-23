@@ -10,11 +10,13 @@ DeepSeek Harness（DSH）插件：通过 [Claude Agent SDK](https://www.npmjs.co
 
 本插件只做服务端接入；前端界面由统一的 UI 插件（`tavlo-plugins-ui`）提供。
 
+> **Fork local 0.1.3 — DSH 0.3.0-rc.5:** clasifica el límite de uso de Claude Code como `QUOTA` y el rate limit como `RATE_LIMIT`; no se publica en npm. Ver [FORK.md](FORK.md) y `CHANGELOG.md`. Para instalar el flujo completo, usar `dsh-flujo-swarm/scripts/instalar-0.3.sh`.
+
 ## 安装
 
-需要 Node.js `^24.22.3 || >=26.13.1`、DSH `>=0.3.0-rc.1 <0.4.0`。本机已安装 Claude Code 时直接使用；未安装时使用 SDK 自带的二进制。
+需要 Node.js `^24.22.3 || >=26.13.1`、DSH `>=0.3.0-rc.5 <0.4.0`。本机已安装 Claude Code 时直接使用；未安装时使用 SDK 自带的二进制。
 
-先将 DSH 升级到 `0.3.0-rc.1` 或兼容版本，再从 npm 安装或更新：
+先将 DSH 升级到 `0.3.0-rc.5` 或兼容版本，再从 npm 安装或更新：
 
 ```bash
 dsh plugin --profile web add dsh-plugin-claude@latest
@@ -133,4 +135,3 @@ pnpm build
 ```
 
 设计说明见 [docs/design.md](docs/design.md)。
-
